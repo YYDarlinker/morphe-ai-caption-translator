@@ -13,7 +13,7 @@ final class CaptionLanguagePager {
       return Collections.emptyList();
     if (end-start <= 7000 && spec.fits(text,budget.preferredPx,budget.width,2))
       return Collections.singletonList(new RebuildPageLayout.Page(text,start,end));
-    if (end-start < MIN_PAGE_MS) return Collections.emptyList();
+    if (end-start < 2*MIN_PAGE_MS && !spec.fits(text,budget.preferredPx,budget.width,2)) return Collections.emptyList();
     Seams seams=seams(text,budget,spec);
     List<RebuildPageLayout.Page> pages=choose(text,start,end,seams.cuts,seams.kinds,budget,spec);
     if(!pages.isEmpty())return pages;
@@ -27,15 +27,18 @@ final class CaptionLanguagePager {
     boolean[] reachable=new boolean[cuts.length];reachable[0]=true;
     for(int from=0;from<cuts.length-1;from++) if(reachable[from])
       for(int to=from+1;to<cuts.length;to++) {
+        if(reachable[to])continue; // Geometry reachability needs no duplicate edge proof.
         int at=cuts[to];
         if(at<text.length() && (text.charAt(at-1)=='\u00a0' || text.charAt(at)=='\u00a0')) continue;
         StaticLayout layout=spec.layout(text.substring(cuts[from],at),budget.preferredPx,budget.width);
         if(layout.getLineCount()>2) break;
-        if(spec.fits(text.substring(cuts[from],at),layout,budget.width,2)) reachable[to]=true;
+        if(spec.fits(text.substring(cuts[from],at),layout,budget.width,2)) {
+          reachable[to]=true;if(to==cuts.length-1)return "page_time_capacity_unresolved";
+        }
       }
     return reachable[cuts.length-1] ? "page_time_capacity_unresolved" : "hard_geometry_unresolved";
   }
-  private static boolean wellFormed(String text,CaptionRenderSpec spec) {
+  static boolean wellFormed(String text,CaptionRenderSpec spec) {
     for(int n=0;n<text.length();n++) {
       char c=text.charAt(n);
       if(Character.isHighSurrogate(c)) {
@@ -61,7 +64,7 @@ final class CaptionLanguagePager {
     int type=Character.getType(cp);return Character.isLetterOrDigit(cp) || type==Character.NON_SPACING_MARK
         || type==Character.COMBINING_SPACING_MARK || type==Character.ENCLOSING_MARK;
   }
-  private static boolean[] protectedOffsets(String text) {
+  static boolean[] protectedOffsets(String text) {
     boolean[] blocked=new boolean[text.length()+1];
     for(int n=1;n<text.length();n++)blocked[n]=text.charAt(n-1)=='\u00a0' || text.charAt(n)=='\u00a0';
     for(java.util.regex.Pattern pattern:Arrays.asList(RebuildNumbers.NUMBER,UNICODE_NUMBER)) {
@@ -92,10 +95,10 @@ final class CaptionLanguagePager {
     while(n<text.length() && Character.isWhitespace(text.codePointAt(n)))n+=Character.charCount(text.codePointAt(n));
     return n;
   }
-  private static boolean opening(int cp) {
+  static boolean opening(int cp) {
     int t=Character.getType(cp);return t==Character.START_PUNCTUATION || t==Character.INITIAL_QUOTE_PUNCTUATION;
   }
-  private static boolean closing(int cp) {
+  static boolean closing(int cp) {
     int t=Character.getType(cp);return t==Character.END_PUNCTUATION || t==Character.FINAL_QUOTE_PUNCTUATION;
   }
   private static boolean legal(String text,int n,boolean[] blocked) {
@@ -170,6 +173,15 @@ final class CaptionLanguagePager {
     }
     return "seam_policy=icu_sentence_word_line_unicode_v3;weak_seams="+weak+";emergency_seams="+emergency+";seams="+cuts;
   }
+  private static final class Measured {
+    final int lines,units;final boolean fits;final double width,lineUnits;
+    Measured(String part,android.text.StaticLayout layout,CaptionOverlay.LayoutBudget budget,CaptionRenderSpec spec) {
+      lines=layout.getLineCount();fits=spec.fits(part,layout,budget.width,spec.maxLines);
+      // Rejected geometry never participates in scoring; do not run extra ICU counters for it.
+      units=fits ? Math.max(1,spec.readingUnits(part)) : 0;
+      width=fits ? spec.actualWidth(layout) : 0;lineUnits=fits ? spec.lineUnits(part,layout) : 0;
+    }
+  }
   private static final class Score implements Comparable<Score> {
     final int emergency,weak,pages,clauses;final double balance;
     Score(int e,int w,int p,int c,double b){emergency=e;weak=w;pages=p;clauses=c;balance=b;}
@@ -189,18 +201,22 @@ final class CaptionLanguagePager {
     for(int p=0;p<=capacity;p++)Arrays.fill(previous[p],-1);
     cost[0][0]=new Score(0,0,0,0,0);
     int total=Math.max(1,spec.readingUnits(text));
+    Map<String,Measured> measurements=new HashMap<>();
     for(int count=0;count<capacity;count++)for(int from=0;from<n-1;from++) {
       Score prior=cost[count][from];if(prior==null)continue;
       for(int to=from+1;to<n;to++) {
-        String part=text.substring(cuts[from],cuts[to]);StaticLayout layout=spec.layout(part,budget.preferredPx,budget.width);
-        if(layout.getLineCount()>spec.maxLines)break;
-        if(!spec.fits(part,layout,budget.width,spec.maxLines))continue;
-        double ms=duration*Math.max(1,spec.readingUnits(part))/(double)total;
-        double lineUnits=spec.lineUnits(part,layout),cpl=Math.max(0,lineUnits-spec.profile.referenceCpl);
+        // Within this event/spec/geometry, identical complete parts have identical native layout.
+        String part=text.substring(cuts[from],cuts[to]);Measured measured=measurements.get(part);
+        if(measured==null){
+          measured=new Measured(part,spec.layout(part,budget.preferredPx,budget.width),budget,spec);measurements.put(part,measured);}
+        if(measured.lines>spec.maxLines)break;
+        if(!measured.fits)continue;
+        double ms=duration*measured.units/(double)total;
+        double lineUnits=measured.lineUnits,cpl=Math.max(0,lineUnits-spec.profile.referenceCpl);
         int kind=to==n-1?SENTENCE:kinds[to];
         Score score=new Score(prior.emergency+(kind==EMERGENCY?1:0),prior.weak+(kind==WORD?1:0),count+1,
             prior.clauses+(kind==CLAUSE?1:0),prior.balance+cpl*cpl+Math.max(0,ms-spec.profile.softPageDurationMs)/20
-            +Math.pow(spec.actualWidth(layout)/Math.max(1,budget.width)-.8,2));
+            +Math.pow(measured.width/Math.max(1,budget.width)-.8,2));
         if(cost[count+1][to]==null || score.compareTo(cost[count+1][to])<0){cost[count+1][to]=score;previous[count+1][to]=from;}
       }
     }

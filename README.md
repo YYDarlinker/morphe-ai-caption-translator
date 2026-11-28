@@ -1,42 +1,56 @@
 # Anchored AI Captions
 
-Translate YouTube subtitles in real time with your own OpenAI-compatible API. Anchored AI Captions is an independent, open-source patch bundle for regular videos, fullscreen playback and Shorts. It requires an available subtitle track and does not transcribe audio.
+**Translate YouTube subtitles in real time using your own OpenAI-compatible API.** Anchored AI Captions is an independent, open-source patch bundle for Morphe that adds customizable captions to regular videos, fullscreen playback and Shorts.
 
 [中文说明](docs/README.zh-CN.md) · [Add to Morphe](https://morphe.software/add-source?github=YYDarlinker/morphe-ai-caption-translator) · [Releases](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases) · [Report a problem](https://github.com/YYDarlinker/morphe-ai-caption-translator/issues)
 
-## Requirements
-
-**Breaking toolchain upgrade.** v2.0.0 builds and runs with **Morphe Patcher 2.6.0**. Use **Morphe Manager 2.8.0+** or **Morphe Desktop 2.4.0+**. Manager 2.7.x and earlier are unsupported.
-
-Pair [official Morphe Patches 2.4.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.4.0) with an original YouTube APK for **21.30.216 (stable)** or **21.47.483 (experimental)**. Both combinations have been verified with Desktop 2.4.0 `--validate` and on-device testing. See the [compatibility guide](docs/COMPATIBILITY.md) for the validation scope.
-
 <a id="ai-caption-translator"></a>
 
-## Captions and settings
+## What it does
 
-- Use YouTube’s native **Auto-translate** menu and the official Captions patch to choose the target language. Original tracks and existing subtitles in the selected language display without calling the translation service. Uploaded subtitles retain their authored line breaks.
-- Customize the size and background opacity of the independent caption box. It uses a 180 ms glyph transition and adjusts to the Shorts comments sheet.
-- Long-press and drag the caption box to reposition it. Captions automatically move clear of the bottom progress bar and player controls when they appear and return to the saved position when they hide.
-- Rounded Morphe-style settings dialogs support inline profile switching, renaming and removal. Configure an API endpoint, key and model per profile. Settings are available in 14 languages.
+- Follows YouTube’s native **Auto-translate** menu and the official **Captions** patch for language selection. If the video already has subtitles in that language, or you select an original track, it displays the existing text without calling your API. Uploaded subtitles keep their original line breaks.
+- Lets you adjust caption size and background opacity. Long-press and drag the caption box to place it where you want. On regular videos, it moves above the bottom seekbar and playback controls when they appear, then returns to your saved position when they hide.
+- Adjusts the caption layout to the available video area, including when the Shorts comments sheet opens.
+- Uses rounded Morphe-style settings dialogs and supports 14 languages. You can switch, rename and delete API profiles directly in the list, and set an endpoint, key and model for each profile.
 
-## Install or upgrade
+You need a video with an available subtitle track and an OpenAI-compatible chat-completion API. The patch translates subtitles and does not transcribe audio.
 
-1. Use a supported version of [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/tag/v2.8.0) or [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.4.0). Enable Expert mode in Manager.
-2. Add this repository as a patch source alongside official Morphe Patches. In Manager use the add-source link above or paste the repository URL under **Patch sources → Add → Remote**. In Desktop you can select the release `.mpp` directly.
-3. Select a matching original YouTube APK. Keep the compatible official patch selection, including **Captions**, and add **AI caption translator**. Avoid overlapping caption add-ons. Follow Morphe’s signing, installation and GmsCore instructions for the selected patches.
-4. When updating over **1.6.2**, reuse the app package and signing key and keep app data. Existing settings and Android Keystore-encrypted API keys migrate automatically without data loss.
+## Supported versions
 
-Open **YouTube → Settings → Morphe → Video → AI caption translation**. Enter your endpoint, key and model, then use **Test API**. Enable AI captions and select **Auto-translate → your target language** in the video’s caption menu. Turning AI captions off restores YouTube’s native caption rendering.
+Use **Morphe Manager 2.8.0+** or **Morphe Desktop 2.4.0+** alongside [official Morphe Patches 2.4.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.4.0). Choose an original, unpatched YouTube APK for **21.30.216 (stable)** or **21.47.483 (experimental)**. See the [compatibility guide](docs/COMPATIBILITY.md) for APK requirements and tested combinations.
 
-## Costs and privacy
+## Install
 
-Translation sends subtitle text and limited context to your configured chat-completion provider. Translation and prefetch can consume paid tokens. Check your provider’s prices and usage limits before enabling them. Latency and quality depend on the source subtitles, network and provider.
+1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases/tag/v2.8.0) or [Morphe Desktop](https://github.com/MorpheApp/morphe-desktop/releases/tag/v2.4.0). In Manager, enable **Expert mode**.
+2. In Manager, use **Add to Morphe** above or paste `https://github.com/YYDarlinker/morphe-ai-caption-translator` under **Patch sources → Add → Remote**. In Desktop, download the add-on `.mpp` from **Releases** and load it alongside the official Morphe patch bundle.
+3. Select a matching original YouTube APK. Keep the official **Captions** patch selected and add **AI caption translator** from this source. Avoid other caption add-ons that overlap with it.
+4. Follow Morphe’s instructions to patch, sign and install the app. Set up GmsCore if your official patch selection requires it.
 
-Keys are encrypted locally using Android Keystore. Review diagnostic exports before sharing them. Even with credentials redacted, exports can include video identifiers, subtitle text, provider responses and endpoint information.
+## Configure and translate
+
+1. Open **YouTube → Settings → Morphe → Video → AI caption translation**.
+2. Enter your API endpoint, key and model, then select **Test API**. Save separate named profiles if you use more than one provider.
+3. Enable AI captions. In the video’s subtitle menu, choose **Auto-translate → your target language**.
+4. Adjust the caption size and background opacity in the preview. Long-press the caption box on the video to reposition it.
+
+Turn off AI captions to return to YouTube’s native subtitle display.
+
+## Costs, privacy and limits
+
+- The selected video’s subtitles and limited context are sent to the API provider you configure. Translation and prefetch can use paid tokens. Check your provider’s prices and usage limits.
+- Android Keystore encrypts API keys on your device. Review diagnostic exports before sharing them. They can include video identifiers, caption text, provider responses and endpoint information even when credentials are redacted.
+- Translation quality and delay depend on the source subtitles, your network and your provider.
+
+## Troubleshooting and updates
+
+- If **Test API** fails, check the endpoint, key and model before trying again.
+- If a language is missing, check YouTube’s native **Auto-translate** list. The official **Captions** patch manages that list.
+- If captions are missing or slow to appear, check that the video has subtitles and that the API and network are available. You can export diagnostics from the AI caption settings and share a redacted copy when reporting a problem.
+- To update the patch, refresh the remote source in Manager or download the new `.mpp` for Desktop, then patch YouTube again. Reuse the same signing key to install it over the existing app and keep your data.
 
 ## Available patches
 
-The table below describes the latest published bundle.
+The table below is generated from the latest published patch metadata.
 
 <!-- PATCHES_START EXPANDED -->
 > **[v2.0.0](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/tag/v2.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;1 patch total
@@ -59,6 +73,6 @@ The table below describes the latest published bundle.
 
 ## Development and license
 
-See the [development guide](docs/DEVELOPMENT.md), [release process](docs/RELEASING.md), [contributing guide](CONTRIBUTING.md) and [release history](CHANGELOG.md).
+See the [development guide](docs/DEVELOPMENT.md) and the [release process](docs/RELEASING.md).
 
-Anchored AI Captions is independently maintained by YYDarlinker and is unaffiliated with Morphe. Licensed under [GPLv3](LICENSE) with the retained [NOTICE](NOTICE). Morphe is referenced for compatibility.
+Anchored AI Captions is independently maintained by YYDarlinker and licensed under GPLv3.

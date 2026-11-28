@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-11-28T06:10:42",
-  "description": "## [2.0.0](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v1.6.2...v2.0.0) (2026-11-28)\n\n### ⚠ BREAKING CHANGES\n\n* Patcher 2.6.0 requires Morphe Manager 2.8.0 or newer, or Morphe Desktop 2.4.0 or newer.\n\n### ✨ New Features\n\n* upgrade to Morphe Patcher 2.6.0 and refine caption controls ([2ea165a](https://github.com/YYDarlinker/morphe-ai-caption-translator/commit/2ea165ad14030f39c4b59d1cbed4c27610aed9de))",
-  "download_url": "https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/download/v2.0.0/patches-2.0.0.mpp",
+  "created_at": "2026-11-28T09:55:22",
+  "description": "## [2.0.1](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.0...v2.0.1) (2026-11-28)\n\n### 🐛 Bug Fixes\n\n* harden thinking-mode control and independent provider negotiation ([f03ce6d](https://github.com/YYDarlinker/morphe-ai-caption-translator/commit/f03ce6d55ab85a70ded56aead933b984b3d840ab))",
+  "download_url": "https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/download/v2.0.1/patches-2.0.1.mpp",
   "signature_download_url": "",
-  "version": "2.0.0"
+  "version": "2.0.1"
 }

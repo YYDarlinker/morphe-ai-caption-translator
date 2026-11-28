@@ -1,3 +1,9 @@
+## [2.0.1](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.0...v2.0.1) (2026-11-28)
+
+### 🐛 Bug Fixes
+
+* harden thinking-mode control and independent provider negotiation ([f03ce6d](https://github.com/YYDarlinker/morphe-ai-caption-translator/commit/f03ce6d55ab85a70ded56aead933b984b3d840ab))
+
 ## [2.0.0](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v1.6.2...v2.0.0) (2026-11-28)
 
 ### ⚠ BREAKING CHANGES

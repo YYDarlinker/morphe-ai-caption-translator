@@ -4,11 +4,11 @@ Translate YouTube subtitles in real time with your own OpenAI-compatible API. An
 
 [中文说明](docs/README.zh-CN.md) · [Add to Morphe](https://morphe.software/add-source?github=YYDarlinker/morphe-ai-caption-translator) · [Releases](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases) · [Report a problem](https://github.com/YYDarlinker/morphe-ai-caption-translator/issues)
 
-## v2.0.0 requirements
+## Requirements
 
 **Breaking toolchain upgrade.** v2.0.0 builds and runs with **Morphe Patcher 2.6.0**. Use **Morphe Manager 2.8.0+** or **Morphe Desktop 2.4.0+**. Manager 2.7.x and earlier are unsupported.
 
-Pair [official Morphe Patches 2.4.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.4.0) with an original YouTube APK for **21.30.216 (stable)** or **21.47.483 (experimental)**. Both combinations passed Desktop 2.4.0 `--validate` and maintainer-reported device testing. See the [compatibility guide](docs/COMPATIBILITY.md) for the validation scope.
+Pair [official Morphe Patches 2.4.0](https://github.com/MorpheApp/morphe-patches/releases/tag/v2.4.0) with an original YouTube APK for **21.30.216 (stable)** or **21.47.483 (experimental)**. Both combinations have been verified with Desktop 2.4.0 `--validate` and on-device testing. See the [compatibility guide](docs/COMPATIBILITY.md) for the validation scope.
 
 <a id="ai-caption-translator"></a>
 
@@ -16,7 +16,7 @@ Pair [official Morphe Patches 2.4.0](https://github.com/MorpheApp/morphe-patches
 
 - Use YouTube’s native **Auto-translate** menu and the official Captions patch to choose the target language. Original tracks and existing subtitles in the selected language display without calling the translation service. Uploaded subtitles retain their authored line breaks.
 - Customize the size and background opacity of the independent caption box. It uses a 180 ms glyph transition and adjusts to the Shorts comments sheet.
-- Long-press the caption box and drag it to reposition it. Captions automatically move clear of the bottom progress bar and player controls when they appear and return to the saved position when they hide.
+- Long-press and drag the caption box to reposition it. Captions automatically move clear of the bottom progress bar and player controls when they appear and return to the saved position when they hide.
 - Rounded Morphe-style settings dialogs support inline profile switching, renaming and removal. Configure an API endpoint, key and model per profile. Settings are available in 14 languages.
 
 ## Install or upgrade

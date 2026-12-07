@@ -1,3 +1,10 @@
+## [2.0.2](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.1...v2.0.2) (2026-12-07)
+
+### 🐛 Bug Fixes
+
+* eliminate native caption flash on re-enable and prevent official dual-caption conflicts ([b34e8b5](https://github.com/YYDarlinker/morphe-ai-caption-translator/commit/b34e8b5e7039b83c16354b6dbd113ba48c0ccb45))
+* migrate settings to Morphe add-on preferences and align with 2.5 and 2.6 dev ([d9864c5](https://github.com/YYDarlinker/morphe-ai-caption-translator/commit/d9864c5149169838594e0038910ac753f8b4c7d1))
+
 ## [2.0.1](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.0...v2.0.1) (2026-11-28)
 
 > **Requires Morphe Manager 2.8.0+ or Morphe Desktop 2.4.0+** (built on Morphe Patcher 2.6.0; Manager 2.7.x and earlier are no longer supported).

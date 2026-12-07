@@ -299,7 +299,39 @@ fun main(args:Array<String>){
             val hook=(attachCode.getOrNull(index-1) as? ReferenceInstruction)?.reference as? MethodReference
             hook?.name=="onNativeRendererAttached" &&
                 attachCode[index-1].argumentRegisters()==listOf(attach.implementation!!.registerCount-1)
-        }) { "The draw switch must invalidate each attached native window" }
+        }) { "The draw switch must register each attached native window" }
+        val bridge = "Lapp/yydarlinker/aicaptions/host/NativeCaptionBridge"
+        val mask = bridge + "\$RendererMask"
+        // AGP outlines newer View APIs for the extension's API 28 fallback.
+        val maskCalls = classes.values.filter { it.type == "$mask;" || it.type.startsWith("$mask\$\$") }
+            .flatMap { it.methods }
+            .flatMap { method ->
+                method.implementation?.instructions?.filterIsInstance<ReferenceInstruction>()
+                    ?.mapNotNull { it.reference as? MethodReference }.orEmpty()
+            }
+        check(listOf("getTransitionAlpha", "setTransitionAlpha", "invalidate").all { name ->
+            maskCalls.any { it.definingClass == "Landroid/view/View;" && it.name == name }
+        }) { "The complete native window must be masked and invalidated on restore" }
+        val captionsPackages = listOf(
+            "Lapp/morphe/extension/youtube/patches/captions/",
+            "Lapp/morphe/extension/youtube/patches/",
+        )
+        for (pkg in captionsPackages) {
+            val dual = classes[pkg + "DualCaptionOverlay;"] ?: continue
+            val tracks = classes.getValue(pkg + "CaptionTracks;")
+            val carrier = pkg + "PreferredCaptionLanguagePatch\$CaptionTrackInterface;"
+            check(tracks.methods.any { it.name == "primaryTrack" && AccessFlags.STATIC.isSet(it.accessFlags)
+                && it.parameterTypes.map(CharSequence::toString) == listOf(carrier) })
+            check(tracks.methods.any { it.name == "dualCaptionEnabled" && AccessFlags.STATIC.isSet(it.accessFlags)
+                && it.parameterTypes.isEmpty() && it.returnType == "Z" })
+            check(dual.methods.any { method ->
+                method.implementation?.instructions?.filterIsInstance<ReferenceInstruction>()?.any {
+                    val call = it.reference as? MethodReference
+                    call?.definingClass == "Landroid/view/ViewGroup;" && call.name == "getOverlay"
+                } == true
+            })
+            println("OFFICIAL_DUAL_COMPAT_PASS window_overlay=true logical_primary=true package=$pkg")
+        }
         val filter=classes.getValue("Lapp/morphe/extension/youtube/patches/components/PlayerFlyoutMenuComponentsFilter;")
         val detector=filter.methods.filter { it.name=="isFiltered" }.single()
         val params=detector.parameterTypes.map { it.toString() };val bytes=params.indexOf("[B");val path=params.getOrNull(bytes-1)

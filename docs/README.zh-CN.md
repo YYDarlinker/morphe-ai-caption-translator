@@ -15,7 +15,7 @@
 
 ## 支持版本
 
-本分支的构建使用 **Morphe Manager 2.10.2** 或 **Morphe Desktop 2.6.3**，搭配相应的官方补丁包和原版 YouTube APK。各版本组合见[兼容说明](COMPATIBILITY.md)。已发布的 v2.0.1 补丁包适用版本见[发布说明](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/tag/v2.0.1)。
+**v2.0.2** 要求 **Morphe Manager 2.10.2+** 或 **Morphe Desktop 2.6.3+**（Morphe Patcher **2.8.2** 或更新版本）。官方 Morphe Patches **2.5.0** 已验证 YouTube **21.35.448**（稳定版）和 **21.47.483**（实验版）。官方 **2.6.0-dev.2** 已验证 **21.35.448** 和 **21.49.124**（实验版）。完整组合见[兼容说明](COMPATIBILITY.md)。
 
 ## 安装
 
@@ -26,7 +26,7 @@
 
 ## 配置与使用
 
-1. 打开「YouTube → 设置 → Morphe → 播放 → 字幕 → AI 字幕翻译」。已发布的 v2.0.1 使用「Morphe → 视频」入口。
+1. 打开「YouTube → 设置 → Morphe → 播放 → 字幕 → AI 字幕翻译」（**Playback → Captions → AI caption translation**）。v2.0.1 使用「Morphe → 视频」入口。
 2. 填写 API 地址、密钥和模型，点击「测试 API」。使用多个服务商时，可以分别保存为命名方案。
 3. 开启 AI 字幕，在视频字幕菜单中选择「自动翻译 → 目标语言」。
 4. 在预览中调整字幕字号和背景透明度。播放视频时长按字幕框即可移动。

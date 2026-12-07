@@ -17,7 +17,7 @@ You need a video with an available subtitle track and an OpenAI-compatible chat-
 
 ## Supported versions
 
-For a build from this branch, use **Morphe Manager 2.10.2** or **Morphe Desktop 2.6.3** with the matching official patch bundle and an original YouTube APK. The [compatibility guide](docs/COMPATIBILITY.md) lists the combinations by YouTube version. The published v2.0.1 bundle uses the versions in its [release notes](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/tag/v2.0.1).
+For **v2.0.2**, use **Morphe Manager 2.10.2+** or **Morphe Desktop 2.6.3+** (Morphe Patcher **2.8.2** or newer). Official Morphe Patches **2.5.0** was verified with YouTube **21.35.448** (stable) and **21.47.483** (experimental). Official **2.6.0-dev.2** was verified with **21.35.448** and **21.49.124** (experimental). See the [compatibility guide](docs/COMPATIBILITY.md) for the full matrix.
 
 ## Install
 
@@ -28,7 +28,7 @@ For a build from this branch, use **Morphe Manager 2.10.2** or **Morphe Desktop 
 
 ## Configure and translate
 
-1. Open **YouTube → Settings → Morphe → Playback → Captions → AI caption translation**. For published v2.0.1, look under **Morphe → Video**.
+1. Open **YouTube → Settings → Morphe → Playback → Captions → AI caption translation**. In v2.0.1, look under **Morphe → Video**.
 2. Enter your API endpoint, key and model, then select **Test API**. Save separate named profiles if you use more than one provider.
 3. Enable AI captions. In the video’s subtitle menu, choose **Auto-translate → your target language**.
 4. Adjust the caption size and background opacity in the preview. Long-press the caption box on the video to reposition it.
@@ -73,6 +73,6 @@ The table below is generated from the latest published patch metadata.
 
 ## Development and license
 
-See the [development guide](docs/DEVELOPMENT.md) and the [release process](docs/RELEASING.md).
+See the [documentation index](docs/README.md), the [development guide](docs/DEVELOPMENT.md) and the [release process](docs/RELEASING.md).
 
 Anchored AI Captions is independently maintained by YYDarlinker and licensed under GPLv3.

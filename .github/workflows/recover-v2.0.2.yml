@@ -64,43 +64,59 @@ jobs:
           python3 - "$RUNNER_TEMP/original/$ASSET" "$ASSET" <<'PY'
           import hashlib
           import os
+          import re
           import struct
           import sys
           import zipfile
           from pathlib import Path
 
-          def without_zip_timestamps(path):
-              data = bytearray(path.read_bytes())
-              with zipfile.ZipFile(path) as archive:
-                  central = archive.start_dir
-                  for entry in archive.infolist():
-                      local = entry.header_offset
-                      if data[local:local + 4] != b"PK\x03\x04" or data[central:central + 4] != b"PK\x01\x02":
-                          raise SystemExit("Unexpected ZIP header")
-                      data[local + 10:local + 14] = b"\0" * 4
-                      data[central + 12:central + 16] = b"\0" * 4
-                      name_length, extra_length, comment_length = struct.unpack_from("<HHH", data, central + 28)
-                      central += 46 + name_length + extra_length + comment_length
-              return data
+          MANIFEST = "META-INF/MANIFEST.MF"
+          TIMESTAMP = re.compile(rb"(?m)^Timestamp: [0-9]{13}(?=\r?$)")
+          METADATA = ("filename", "compress_type", "comment", "extra", "create_system",
+                      "create_version", "extract_version", "flag_bits", "internal_attr",
+                      "external_attr", "volume")
+
+
+          def entries_differ_only_by_timestamps(original, rebuilt):
+              with zipfile.ZipFile(original) as old, zipfile.ZipFile(rebuilt) as new:
+                  if old.comment != new.comment or old.namelist() != new.namelist():
+                      raise SystemExit("ZIP archive comment or ordered entry list differs")
+                  old_bytes, new_bytes = original.read_bytes(), rebuilt.read_bytes()
+                  for before, after in zip(old.infolist(), new.infolist(), strict=True):
+                      if any(getattr(before, field) != getattr(after, field) for field in METADATA):
+                          raise SystemExit(f"ZIP metadata differs: {before.filename}")
+                      before_contents, after_contents = old.read(before), new.read(after)
+                      if before.filename == MANIFEST:
+                          before_normalized, before_count = TIMESTAMP.subn(b"Timestamp: <epoch-ms>", before_contents)
+                          after_normalized, after_count = TIMESTAMP.subn(b"Timestamp: <epoch-ms>", after_contents)
+                          if before_count != 1 or after_count != 1 or before_normalized != after_normalized:
+                              raise SystemExit("Manifest differs beyond its single build timestamp")
+                      elif before_contents != after_contents or compressed_bytes(old_bytes, before) != compressed_bytes(new_bytes, after):
+                          raise SystemExit(f"ZIP content differs: {before.filename}")
+
+
+          def compressed_bytes(archive, entry):
+              offset = entry.header_offset
+              if archive[offset:offset + 4] != b"PK\x03\x04":
+                  raise SystemExit(f"Unexpected local ZIP header: {entry.filename}")
+              name_length, extra_length = struct.unpack_from("<HH", archive, offset + 26)
+              start = offset + 30 + name_length + extra_length
+              return archive[start:start + entry.compress_size]
+
 
           def sha256(path):
               return hashlib.sha256(path.read_bytes()).hexdigest()
+
 
           original, rebuilt = map(Path, sys.argv[1:])
           original_hash = sha256(original)
           actual_hash = sha256(rebuilt)
           if original_hash != os.environ["ARCHIVE_SHA256"]:
               raise SystemExit(f"Unexpected original bundle SHA-256: {original_hash}")
-          if actual_hash == original_hash:
-              comparison = "Byte-identical to prior CI bundle"
-          elif without_zip_timestamps(original) == without_zip_timestamps(rebuilt):
-              comparison = "Only ZIP local and central DOS timestamp fields differ"
-          else:
-              with zipfile.ZipFile(original) as archived_zip, zipfile.ZipFile(rebuilt) as rebuilt_zip:
-                  archived_names = set(archived_zip.namelist())
-                  rebuilt_names = set(rebuilt_zip.namelist())
-                  changed = sorted(name for name in archived_names & rebuilt_names if archived_zip.read(name) != rebuilt_zip.read(name))
-              raise SystemExit(f"Bundle differs beyond DOS timestamps. Changed entries: {changed}; added: {sorted(rebuilt_names - archived_names)}; removed: {sorted(archived_names - rebuilt_names)}")
+          comparison = "Byte-identical to prior CI bundle"
+          if actual_hash != original_hash:
+              entries_differ_only_by_timestamps(original, rebuilt)
+              comparison = "ZIP entries match apart from build timestamps in the manifest and ZIP headers"
           print(f"{comparison}. Rebuilt asset: {rebuilt.stat().st_size} bytes, SHA-256 {actual_hash}")
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               print(f"sha256={actual_hash}", file=output)

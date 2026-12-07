@@ -1,6 +1,6 @@
 # Development and verification
 
-Use a Git checkout with JDK 21, Python 3.12, Android SDK platforms 35 and 36, and build-tools 36.0.0. The Gradle wrapper and version catalog pin the build, including Morphe Gradle plugin 2.1.2 and Patcher 2.6.0.
+Use a Git checkout with JDK 21, Python 3.12, Android SDK platforms 35 and 36, and build-tools 36.0.0. The build uses Gradle 9.9.3, the Morphe Gradle plugin 2.2.0 and Patcher 2.8.2.
 
 ## Windows setup
 

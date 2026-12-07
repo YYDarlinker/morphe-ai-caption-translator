@@ -312,8 +312,10 @@ public final class CaptionOverlay {
                 || state == CaptionPlayer.TRANSITIONING_TO_REGULAR;
     }
 
+    private static boolean communityCaptionsOwnDisplay;
+
     private static boolean blocked() {
-        return NativeCaptionBridge.ccState() != NativeCaptionBridge.ON
+        return communityCaptionsOwnDisplay || NativeCaptionBridge.ccState() != NativeCaptionBridge.ON
                 || CaptionPlayer.shortsExitBlocked()
                 || suppressed() || guardedExpansion();
     }
@@ -332,6 +334,16 @@ public final class CaptionOverlay {
     }
 
     // ---- Commands ----
+
+    /** Morphe's separate community caption layer has priority during its session. */
+    public static void onCommunityCaptionOwnership(boolean active) {
+        main(() -> {
+            if (communityCaptionsOwnDisplay == active) return;
+            communityCaptionsOwnDisplay = active;
+            if (active) hideView();
+            else render();
+        });
+    }
 
     public static void setActivity(Activity a) {
         CaptionPlayer.setOwner(a);
@@ -715,6 +727,7 @@ public final class CaptionOverlay {
     // ---- Attaching ----
 
     private static void hideView() {
+        NativeCaptionBridge.setOverlayOwnsDraw(false);
         controlHostChanged();
         resetCommentScale(textRef.get());
         nextPageAt = 0;
@@ -736,6 +749,7 @@ public final class CaptionOverlay {
     }
 
     private static void detach() {
+        NativeCaptionBridge.setOverlayOwnsDraw(false);
         controlHostChanged();
         FrameLayout h = hostRef.get(), a = anchorRef.get();
         if (h != null && h.getViewTreeObserver().isAlive())
@@ -1771,7 +1785,10 @@ public final class CaptionOverlay {
         CaptionPresentationBudget nextBudget = classBudget(text, measuredSpec, inner,
                 presentationTier, screenWidth, screenHeight, presentationDecision.currentClass());
         float preferred = nextBudget.preferredPx, minimum = nextBudget.minimumPx;
-        boolean ownedCaption = !pending.status && !pending.waiting && !pending.text.isEmpty() && timed;
+        boolean caption = !pending.status && !pending.waiting && !pending.text.isEmpty();
+        boolean ownsDraw = caption && (currentGuard == null
+                || !"translation_failed".equals(currentGuard.blankReason()));
+        boolean ownedCaption = caption && timed;
         if (!forceContent
                 && !classChanged
                 && canReuseCommittedPage(preferred, measuredSpec, ownedCaption, inner)) {
@@ -1779,6 +1796,7 @@ public final class CaptionOverlay {
             // text width and line breaks; only the class-width centering anchor follows the video.
             placeVisibleText(a, anchor, text, b, width);
             showAnchor(anchor);
+            NativeCaptionBridge.setOverlayOwnsDraw(ownsDraw);
             return;
         }
         planBudget = nextBudget;
@@ -1954,6 +1972,7 @@ public final class CaptionOverlay {
         commitPageBox(a, anchor, text, b, width, compact);
         layoutHoldSince = -1;
         showAnchor(anchor);
+        NativeCaptionBridge.setOverlayOwnsDraw(ownsDraw);
         if ((mode.equals("original_fallback") || mode.equals("overflow_status"))
                 && !detail.equals(lastNotice))
             CaptionDiagnostics.mark(a, "REBUILD_LAYOUT_FALLBACK", detail);

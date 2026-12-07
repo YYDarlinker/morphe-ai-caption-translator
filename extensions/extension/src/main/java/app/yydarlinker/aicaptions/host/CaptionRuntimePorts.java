@@ -328,6 +328,7 @@ public final class CaptionRuntimePorts extends TranslationRuntime.Host
         try {
             draw.run();
         } catch (RuntimeException fault) {
+            NativeCaptionBridge.setOverlayOwnsDraw(false);
             Log.w("AiCaptions", "caption display fault: " + fault);
         }
     }

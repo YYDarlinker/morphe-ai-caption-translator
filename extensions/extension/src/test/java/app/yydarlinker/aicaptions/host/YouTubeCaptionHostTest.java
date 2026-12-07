@@ -168,7 +168,7 @@ public class YouTubeCaptionHostTest extends YouTubeHostFixture {
         buttonState(cc, "Turn on captions");
         assertFalse(shows(ORIGINAL));
         assertTrue(AiCaptionConfig.enabled(activity));
-        assertTrue(NativeCaptionBridge.suppressNativeDraw());
+        assertFalse(NativeCaptionBridge.suppressNativeDraw());
         buttonState(cc, "Turn off captions");
         awaitCaption(ORIGINAL);
         assertTrue(modelRequests.isEmpty());
@@ -308,6 +308,26 @@ public class YouTubeCaptionHostTest extends YouTubeHostFixture {
         awaitCaption(NEXT_CUE);
         assertEquals(1, sourceRequests.size());
         assertEquals(0, provider.getRequestCount());
+    }
+
+    @Test
+    public void communityCaptionsOwnTheDisplayUntilTheirSessionEnds() {
+        install(true);
+        regular(FIRST);
+        commit(new Manager(FIRST), source(FIRST, "en"), Origin.PREFERRED_TRACK, 2);
+        awaitCaption(ORIGINAL);
+        assertTrue(NativeCaptionBridge.suppressNativeDraw());
+        NativeCaptionBridge.onCommunityCaptionOwnership(true);
+        try {
+            time(0);
+            assertFalse(shows(ORIGINAL));
+            assertFalse(NativeCaptionBridge.suppressNativeDraw());
+        } finally {
+            NativeCaptionBridge.onCommunityCaptionOwnership(false);
+        }
+        awaitCaption(ORIGINAL);
+        assertTrue(NativeCaptionBridge.suppressNativeDraw());
+        assertTrue(modelRequests.isEmpty());
     }
 
     @Test

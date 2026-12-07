@@ -2,6 +2,7 @@ package app.yydarlinker.aicaptions.host;
 
 import app.yydarlinker.aicaptions.CaptionUrls;
 import app.yydarlinker.aicaptions.TargetLanguage;
+import app.yydarlinker.aicaptions.overlay.CaptionOverlay;
 
 import androidx.annotation.Nullable;
 
@@ -23,6 +24,7 @@ public final class NativeCaptionBridge {
     private static final WeakHashMap<View, Boolean> renderers = new WeakHashMap<>();
     private static volatile Selection current;
     private static volatile int ccState = UNKNOWN;
+    private static volatile boolean overlayOwnsDraw;
     private static String foreground = "";
     private static long revision;
     private static boolean readingCatalog;
@@ -56,6 +58,7 @@ public final class NativeCaptionBridge {
     }
 
     static void clearVisit() {
+        setOverlayOwnsDraw(false);
         foreground = "";
         current = null;
         ccState = UNKNOWN;
@@ -64,6 +67,7 @@ public final class NativeCaptionBridge {
 
     static void onVideo(String video) {
         if (foreground.equals(video)) return;
+        setOverlayOwnsDraw(false);
         foreground = video;
         current = null;
         ccState = UNKNOWN;
@@ -78,7 +82,17 @@ public final class NativeCaptionBridge {
 
     /** Suppress paint at the exact renderer, leaving its track and view state intact. */
     public static boolean suppressNativeDraw() {
-        return AiCaptionHook.enabled();
+        return AiCaptionHook.enabled() && overlayOwnsDraw;
+    }
+
+    public static void onCommunityCaptionOwnership(boolean active) {
+        CaptionOverlay.onCommunityCaptionOwnership(active);
+    }
+
+    public static void setOverlayOwnsDraw(boolean ownsDraw) {
+        if (overlayOwnsDraw == ownsDraw) return;
+        overlayOwnsDraw = ownsDraw;
+        AiCaptionHook.dispatch("caption draw ownership", NativeCaptionBridge::invalidateRenderers);
     }
 
     /** Register the native window once it attaches so a switch also invalidates its display list. */
@@ -141,6 +155,7 @@ public final class NativeCaptionBridge {
             return;
         }
         current = next;
+        if (!same) setOverlayOwnsDraw(false);
         if (AiCaptionHook.enabled()) refreshCatalog();
         CaptionSession.onNativeSelection(off, explicit);
     }

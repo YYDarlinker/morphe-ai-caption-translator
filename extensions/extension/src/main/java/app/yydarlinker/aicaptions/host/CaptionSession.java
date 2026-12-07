@@ -152,6 +152,7 @@ public final class CaptionSession {
             backfillIntent();
             apply();
         } else if (previous != state) {
+            NativeCaptionBridge.setOverlayOwnsDraw(false);
             CaptionActions.deactivateAfterNativeReset();
         }
     }
@@ -202,7 +203,7 @@ public final class CaptionSession {
         AiCaptionConfig.saveEnabled(c, enabled);
         boolean changed = AiCaptionHook.enabled() != enabled;
         AiCaptionHook.enabled(enabled);
-        if (changed && AiCaptionHook.installed()) NativeCaptionBridge.invalidateRenderers();
+        if (changed) NativeCaptionBridge.setOverlayOwnsDraw(false);
         retire();
         cancelReady();
         if (AiCaptionHook.enabled()) {

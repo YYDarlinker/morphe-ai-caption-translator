@@ -1,3 +1,9 @@
+## [2.0.3](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.2...v2.0.3) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* render native target-language source tracks in AI caption overlay ([98d4c85](https://github.com/YYDarlinker/morphe-ai-caption-translator/commit/98d4c85c34aedaf6039a6f055256f61fd87bdbdd))
+
 ## [2.0.2](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.1...v2.0.2) (2026-12-07)
 
 > **Requires Morphe Manager 2.10.2+ or Morphe Desktop 2.6.3+** (built on Morphe Patcher 2.8.2; earlier versions are no longer supported).

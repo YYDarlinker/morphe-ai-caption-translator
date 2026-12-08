@@ -6,6 +6,14 @@ Plugin 2.2.0 writes an index at `META-INF/morphe/patch-classes` and ships the pa
 
 ## Publication
 
+### v2.0.3
+
+- [GitHub Release v2.0.3](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/tag/v2.0.3) was published by [release.yml](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/48096689946) from `69e7b4c1e525c0411736451df4522a8d8e3c546b`. The release commit and tag point to `37138a9781428151d8173548fcfedd028ce5817f`, and the workflow backmerged that commit to `dev`.
+- [`patches-2.0.3.mpp`](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/download/v2.0.3/patches-2.0.3.mpp) is 485,519 bytes with SHA-256 `ad03d04fc6985ecf1e1a2cbcb987a814e77cf3dcdc23c52de28a537ce847675e`. The downloaded asset matches the release archive. `gh attestation verify` verified its provenance against `release.yml` at the source commit, and the anonymous Morphe Manager source check passed.
+- [Dev validation](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/48095806119) passed. The [release verification archive](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/48096689946/artifacts/16183707591) records 93 translation-core and 167 extension JVM tests with no failures, errors, or skips. The separate [main push validation](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/48096680157) failed in `TranslationSchedulingContractTest.permanentlyBadPaidRepliesReachAnAbandonmentBudget` with an assertion caused by a `JSONException`. That test passed during release verification.
+
+### v2.0.2
+
 - [GitHub Release v2.0.2](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/tag/v2.0.2) uses the existing tag `v2.0.2` at `b8b91eefd2210a323f3fd853d4804d721ed46e49`.
 - [`patches-2.0.2.mpp`](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/download/v2.0.2/patches-2.0.2.mpp) is 484,303 bytes with SHA-256 `61da6b5b830957a28e5dc9e6daa585d6ad684c4866aa440ab0deb0979be135ae`.
 - The [recovery workflow](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/47817381668) rebuilt from the tagged commit, verified the bundle, and published the attested bytes. Its comparison to the [original CI archive](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/47813735540/artifacts/16057462365) found differences only in the build timestamps. [GitHub Build Provenance](https://github.com/YYDarlinker/morphe-ai-caption-translator/attestations/77480196) was verified for the downloaded release asset with `gh attestation verify`.

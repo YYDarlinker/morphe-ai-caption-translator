@@ -1,3 +1,9 @@
+## [2.1.0](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.3...v2.1.0) (2026-12-22)
+
+### ✨ New Features
+
+* **captions:** add bilingual playback and Morphe 2.7 support ([13bf32d](https://github.com/YYDarlinker/morphe-ai-caption-translator/commit/13bf32d76414d338c8cdef4ddcbb09487dbef96e))
+
 ## [2.0.3](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.2...v2.0.3) (2026-12-08)
 
 > **Requires Morphe Manager 2.10.2+ or Morphe Desktop 2.6.3+** (built on Morphe Patcher 2.8.2; earlier versions are no longer supported).

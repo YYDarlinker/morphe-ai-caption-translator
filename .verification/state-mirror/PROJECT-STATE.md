@@ -1,6 +1,43 @@
 # Project state
 
-## Mirror sync v2.1 candidate
+## M3.1 release candidate for v2.1.0
+
+On December 22, 2026, the clean runtime commit `2fc62d413d6adefdc099fb8a9420c72b5896f078` passed `tools/workspace/verify-full.ps1 -Offline -RerunTests -RcVersion 2.1.0 -RunId m31-rc`. The candidate uses `release-2.1.0`. The published metadata remains at 2.0.3. Local evidence is in `validation/runs/m31-rc/summary.json` and `work/m31-rc/matrix.json`.
+
+- Frozen MPP at `build/verification/m31-rc/patches-2.1.0.mpp` (718,526 bytes), SHA-256 `b2ffb10adc745edd206dd3682e9f18421a64606405aad607fcc9925a8fe8e409`.
+- Embedded and standalone MPE match, SHA-256 `b1ea6e922bb7927cd28107b82fc8d77ed822848276cbbbd36d897a9891dbfa77`.
+- Both JVM suites ran again, with 106 core and 265 extension tests passing and none skipped. All 132 keys in 14 locales, 16 release tests, 20 verification tests, 14 workspace tests, module boundaries, release bundle checks and the credential scan passed.
+- The overlay acquires native drawing after the first visible caption commit, keeps ownership across ordinary gaps and relinquishes it on definitive layout failure. A later successful commit can reclaim it. Track cancellation disconnects off the UI thread. Same-language source switches retire old cues. Online results can survive seeks within the same source.
+- Existing target track failures still fall back to the configured API. Missing third-language tracks still use automatic Google or Microsoft translation. See the [user guide](../README.md) for costs, privacy and upgrade behavior.
+
+Desktop 2.7.0 applied Captions, Autoplay control, Mark as watched, Shorts autoplay and AI caption translator with official Morphe Patches 2.7.0 and the same frozen MPP. All four original APKs passed validation and unsigned rebuild without `--force`. DEX audits passed and every APK contained all 1,072 extension class descriptors. The absent, custom and existing-loopback settings fixtures also passed.
+
+| YouTube | Rebuild | Settings XML | DEX classes | Duplicate classes | Missing extension classes |
+| --- | --- | --- | ---: | ---: | ---: |
+| 21.35.448 | Pass | 3/3 | 66,892 | 0 | 0 |
+| 21.47.485 | Pass | 3/3 | 68,283 | 0 | 0 |
+| 21.49.128 | Pass | 3/3 | 68,968 | 0 | 0 |
+| 21.50.524 | Pass | 3/3 | 69,606 | 0 | 0 |
+
+Device playback, live provider checks and remote release CI remain pending. After device acceptance, follow the [release gate](RELEASING.md#stable-release-gate) with a squash commit on dev. The unsquashed history calculates a major release.
+
+## M3 baseline
+
+Use [the compatibility matrix](COMPATIBILITY.md) for current targets. The Wave notes below describe past builds.
+
+- M2 retired the official free primary mode, six private dependencies and the pump/Cronet interventions. Native captions remain visible until the independent overlay has usable output.
+- M2.5.1 uses a cookie-free OkHttp client for Google GTX and direct Edge fallback. Secondary work is scoped to the active generation and source window. Diagnostics omit credentials.
+- M3 targets official 2.7.0. Live caption preferences select Morphe, Android (including font scale) or local controls. Official native rendering may still require a restart because CaptionsActive caches startup flags.
+- Non-visible sessions poll every 200 ms. Visible playback (including pause) retains 80 ms polling and immediate native callbacks. Hidden windows skip surface discovery. Stable visible Watch surfaces retain a two-second fallback scan plus layout and player invalidation.
+- R8 shrinks OkHttp, Okio and Kotlin and relocates classes and synthetic helpers under the add-on namespace. The original APKs already define kotlin.jvm.functions.Function0. The extension DEX check rejects unrelocated library classes except the PublicSuffixDatabase family retained by OkHttp's resource rule. The client uses NO_COOKIES. Other add-ons shipping that family need a separate composition check. The official bundles share the synthetic R8 RecordTag with the add-on. The final audit rejects duplicate class definitions across all APK DEX files.
+
+### Baseline evidence
+
+Official tags 783e955f (dev.10) and 49148694 (release) differ in 566 files (+17,409 / −10,220). Caption changes concern publisher layers, native formatting, direction, viewport and the editor. Selection and output hooks did not change. Root DEX class definitions changed from 6,053 to 6,119 (−7/+73), youtube.mpe from 6,607 to 6,669 (−3/+65). The official MPP SHA-256 is 4675b30ebb182f081ef9ca307588721b3b9d56f1de9eb8bb11a4b059676cc5dc.
+
+Device playback, live network behavior and Manager installation remain separate checks.
+
+## Historical mirror sync work
 
 - **Wave 0** upgraded the local toolchain to Gradle 9.9.4, `software.morphe.patches` 2.3.1 and Patcher 2.9.0. Morphe Desktop 2.7.0 and Manager 2.11.0 are the supported minimums for the candidate bundle.
 - **Wave 1** adopted appearance option B. The AI overlay mirrors Morphe caption appearance when the host capability is present and exposes the mirrored settings in Morphe. The independent AI style remains available outside the mirrored mode.
@@ -173,6 +210,54 @@ The frozen candidate is `build/verification/wave9-stability-convergence/patches-
 
 All 31 `captionlocales/` entries matched the precompiled fixture inputs byte for byte. The `absent` fixture added two settings pages and left the network security attribute unset. Both `custom` and `existing-loopback` preserved `@xml/host_security` and added no fallback pages. All three passed. The reports and output APK hashes are under `work/wave9-stability-convergence/final/` in the case directories and `matrix-summary.json`. On-device playback remains pending.
 
+### Wave 10 caption sizing and native translation handoff
+
+DEX inspection covered both official bundles on 21.35.448, stable on 21.49.128 and dev.6 on 21.50.523. In all four compositions the caption viewport computes an SP value in a method with signature `(FII)F` after calling `normalizeHeight`. The native window passes SP through `scaleFontSize` before the row uses `TypedValue.applyDimension` to set its paint size. The host retains raw and applied SP in a weak window map. Stable 2.6.0 scales the incoming value subject to publisher protection. Dev.6 can compute ordinary cue pixels from content bounds, the 13sp floor and 14sp reference, then converts pixels back to SP.
+
+The optional viewport and window hooks retain a weak viewport and accept pre-attach samples. A matching attached window takes priority. Stable uses raw SP and dev.6 normalizes the applied pixel value by the active profile. Before a window sample, the bridge can use the viewport SP or measured viewport dimensions. Without a usable viewport it estimates from 14sp on stable or video geometry on dev.6. Recheck first-frame sizes, protected cues, system scaling and transitions on a device. The appearance mirror handles secondary font, scale, edges, colors, row order, gap and independent styling. The overlay uses the routed language even during empty cue intervals. Android style is read when the host preference is enabled. Neither frozen host exercises the newer switch by default.
+
+The native selector compares a cached track before publishing the renderer event. The track builder associates a translated VSS ID with its own URL. The synchronous loader builds and starts Cronet, then returns the callback object on success or throws an IOException. The offline SQLite table `subtitles_v5` stores video, VSS ID and subtitle path. Static inspection did not prove which cache services online same-video re-entry. The admission hook observes the original URL and rejects translated requests through the loader's IOException contract before the builder, including signed targets. It supplies no substitute response. Handoff uses the current manager and visit, bypasses one same-track comparison, and permits a changed selection revision. It does not purge earlier cached responses.
+
+The official worker checks ownership at the loop and before each slot. A suppressed batch clears `running` under the session monitor and exits before result publication. AI-off, PiP, community ownership and explicit CC suppression release the gate. Device validation must check retries, actual request counts, window attachment, absence of partial-translation notices, and translated output after toggling AI, changing bilingual mode and re-entering the same video.
+
+The offline `wave10-parity-and-handoff` run with `-RerunTests` passed 100 translation-core and 269 extension tests with zero failures, errors or skips, 49 Python contracts, 14 locale catalogs and 38 host ABI checks. The credential scan found no matches in 784 files and archive entries. See `validation/runs/wave10-parity-and-handoff/summary.json` and the adjacent test evidence.
+
+Desktop 2.7.0 used `build/verification/wave10-parity-and-handoff/patches-2.0.3.mpp` (575,708 bytes, SHA-256 `4ee291ac58a66eda3e28fe66096dd6d1bc902bf07b8b606d91a6acb9124555e2`) with `--exclusive --validate --unsigned --save-original=OFF` and version checks enabled.
+
+| Official | YouTube | Validation and rebuild | Settings XML | Final DEX |
+| --- | --- | --- | --- | --- |
+| 2.6.0 | 21.35.448 | Pass | 3/3 | Pass (65,855 classes) |
+| 2.6.0 | 21.49.128 | Pass | 3/3 | Pass (67,931 classes) |
+| 2.7.0-dev.6 | 21.35.448 | Pass | 3/3 | Pass (66,279 classes) |
+| 2.7.0-dev.6 | 21.50.523 | Pass | 3/3 | Pass (68,993 classes) |
+
+The absent, custom and existing-loopback settings fixtures passed. The per-case input hashes, Desktop reports, XML and DEX logs and APK checksums are under `work/wave10-parity-and-handoff/final/`. See `matrix-summary.json` for the consolidated result.
+
+### Wave 10.1 Android 17 viewport verifier fix
+
+On YouTube 21.35.448 with Morphe 2.6.0, `aqmv.f(FII)F` reuses the register that held its receiver to calculate the float it returns. The bridge now observes the View at entry and consumes that thread-local weak reference when it receives the float at each normal return. The native method keeps its signature and virtual dispatch. The official `scaleFontSize` wrapper owns its registers and calls its private static delegate once, including when the delegate takes the system-style early return. [Morphe #6678](https://github.com/MorpheApp/morphe-patches/pull/6678)
+
+The session guard uses Patcher 2.9 temporary registers at the loop and each translation call. Timed Text admission also uses a temporary for the rejection path, so an exception handler can still see the original URL. The APK audit checks argument types and scratch register liveness on the serialized DEX, including the viewport pair, font wrapper, pump, original track dispatch, renderer replay, and Cronet admission.
+
+Android-style measurement reads `CaptioningManager.getFontScale()` and uses a 14sp baseline with the system scale for both rows. A scale event invalidates measurement. When the host disables Captions, AI rendering falls back to its own appearance. The bridge retains early deferred requests by video ID and transfers the matching request to the new visit. Translation is gated during the initial eligible `UNKNOWN` surface. PiP, inline minimal playback, compact or closed players, user CC-off and AI-off allow the native path through.
+
+The frozen candidate is `build/verification/wave10-1-verifyerror-fix/patches-2.0.3.mpp` (579,541 bytes), SHA-256 `3f9231b7ecd5472c888c8b3994602f82050fac03093b56a53c1ec0d6c9c92531`. The complete offline run with `-RerunTests` passed 100 translation-core and 275 extension tests with zero failures, errors or skips. The evidence is in `validation/runs/wave10-1-verifyerror-fix/`.
+
+Desktop 2.7.0 validated and rebuilt every composition from the same frozen candidate with `--validate --unsigned --save-original=OFF --exclusive` and version checks enabled. The tagged dev.8 bundle predates #6678. The separately tested dev HEAD build contains it, and its final DEX shows the preserved `CaptionsActive.morpheStyle()` early return inside the private scale delegate. [Upstream dev HEAD build](https://github.com/MorpheApp/morphe-patches/actions/runs/50562623648)
+
+| Official bundle | YouTube | Desktop | Settings XML | Final DEX |
+| --- | --- | --- | --- | --- |
+| 2.6.0 | 21.35.448 | Pass | 3/3 | Pass (28 calls checked) |
+| 2.6.0 | 21.49.128 | Pass | 3/3 | Pass (28 calls checked) |
+| 2.7.0-dev.6 | 21.35.448 | Pass | 3/3 | Pass (34 calls checked) |
+| 2.7.0-dev.6 | 21.50.523 | Pass | 3/3 | Pass (34 calls checked) |
+| 2.7.0-dev.8 | 21.35.448 | Pass | 3/3 | Pass (34 calls checked) |
+| 2.7.0-dev.8 | 21.50.523 | Pass | 3/3 | Pass (34 calls checked) |
+| dev HEAD `ddaeed4c` | 21.35.448 | Pass | 3/3 | Pass (34 calls checked) |
+| dev HEAD `ddaeed4c` | 21.50.523 | Pass | 3/3 | Pass (34 calls checked) |
+
+The absent, custom and existing-loopback settings fixtures all passed. Per-case input hashes, Desktop reports, settings output, DEX logs and APK hashes are under `work/wave10-1-verifyerror-fix/final/` and summarized in `matrix-summary.json`. Android 17 device startup and playback remain pending because no device was connected.
+
 ## Earlier Morphe settings migration and composition
 
 The v2.0.2 release targets Morphe Patches 2.5.0 and 2.6.0-dev.2. It builds with Gradle 9.9.3, the Morphe patches plugin 2.2.0, Patcher 2.8.2 and Android SDK 36 for the extension. SDK 36 retains the Android APIs used by the existing Robolectric tests.
@@ -180,6 +265,12 @@ The v2.0.2 release targets Morphe Patches 2.5.0 and 2.6.0-dev.2. It builds with 
 Plugin 2.2.0 writes an index at `META-INF/morphe/patch-classes` and ships the patch classes as JVM bytecode and Android DEX. The supported minimums are Desktop 2.6.3 and Manager 2.10.2, the first stable versions of those tools with Patcher 2.8.2. In that Patcher release, the Desktop loader enumerates the class entries and the Manager loader enumerates the same entries and loads their DEX counterparts. The archive check verifies both forms for all four indexed classes. Manager compatibility was checked against its stable loader and the built archive.
 
 ## Publication
+
+### v2.1.0
+
+- [GitHub Release v2.1.0](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/tag/v2.1.0) was published by [release.yml](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/51067210656) from `fa5037cfb4c64180af3006aaf2009479b9642318` (with `expected_version=2.1.0`). The release commit and tag point to `874f54c3eb26a1f0c928ce2519b6e44616fd37eb`, and the workflow backmerged that commit to `dev`.
+- [`patches-2.1.0.mpp`](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/download/v2.1.0/patches-2.1.0.mpp) is 718,525 bytes with SHA-256 `3128eebeec7ede16117ea5edb79ead216d1da1bb227ca3043c98b455481993ba`. Archive comparison against the frozen M3.1 RC (`build/verification/m31-rc/patches-2.1.0.mpp`) confirmed 76 of 77 entries match byte-for-byte (including `classes.dex` and `extension.mpe`), differing only in `META-INF/MANIFEST.MF` build timestamp. `gh attestation verify` passed, and the anonymous Morphe Manager source check passed.
+- [Dev validation](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/51066078898) passed after stabilizing a Linux runner timing race in `TranslationReplyContractTest` (`292d4e2`).
 
 ### v2.0.3
 

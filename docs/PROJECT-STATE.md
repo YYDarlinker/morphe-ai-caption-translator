@@ -266,6 +266,12 @@ Plugin 2.2.0 writes an index at `META-INF/morphe/patch-classes` and ships the pa
 
 ## Publication
 
+### v2.1.0
+
+- [GitHub Release v2.1.0](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/tag/v2.1.0) was published by [release.yml](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/51067210656) from `fa5037cfb4c64180af3006aaf2009479b9642318` (with `expected_version=2.1.0`). The release commit and tag point to `874f54c3eb26a1f0c928ce2519b6e44616fd37eb`, and the workflow backmerged that commit to `dev`.
+- [`patches-2.1.0.mpp`](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/download/v2.1.0/patches-2.1.0.mpp) is 718,525 bytes with SHA-256 `3128eebeec7ede16117ea5edb79ead216d1da1bb227ca3043c98b455481993ba`. Archive comparison against the frozen M3.1 RC (`build/verification/m31-rc/patches-2.1.0.mpp`) confirmed 76 of 77 entries match byte-for-byte (including `classes.dex` and `extension.mpe`), differing only in `META-INF/MANIFEST.MF` build timestamp. `gh attestation verify` passed, and the anonymous Morphe Manager source check passed.
+- [Dev validation](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/51066078898) passed after stabilizing a Linux runner timing race in `TranslationReplyContractTest` (`292d4e2`).
+
 ### v2.0.3
 
 - [GitHub Release v2.0.3](https://github.com/YYDarlinker/morphe-ai-caption-translator/releases/tag/v2.0.3) was published by [release.yml](https://github.com/YYDarlinker/morphe-ai-caption-translator/actions/runs/48096689946) from `69e7b4c1e525c0411736451df4522a8d8e3c546b`. The release commit and tag point to `37138a9781428151d8173548fcfedd028ce5817f`, and the workflow backmerged that commit to `dev`.

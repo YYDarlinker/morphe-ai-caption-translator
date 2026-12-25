@@ -1,3 +1,9 @@
+## [2.1.1](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.1.0...v2.1.1) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* **captions:** stabilize miniplayer takeover, placement and direct bilingual playback ([55ea3a9](https://github.com/YYDarlinker/morphe-ai-caption-translator/commit/55ea3a95dc76d032bef7f3fce6493446c1d2d808))
+
 ## [2.1.0](https://github.com/YYDarlinker/morphe-ai-caption-translator/compare/v2.0.3...v2.1.0) (2026-12-22)
 
 > **Requires Morphe Patches 2.7.0** with **Morphe Manager 2.11.0+** or **Morphe Desktop 2.7.0+** (Morphe Patcher 2.9.0; earlier versions are no longer supported).

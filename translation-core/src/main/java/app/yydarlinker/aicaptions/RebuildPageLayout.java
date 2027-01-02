@@ -606,7 +606,7 @@ final class RebuildPageLayout {
             else if ("，、：,:،؛".indexOf(cp) >= 0) units += 1;
         }
         return Math.max(1, units);
-    } 
+    }
 
     /** Approximate display width in half-CJK cells, without rounding up short pages. */
     static int displayHalfCells(String text) {

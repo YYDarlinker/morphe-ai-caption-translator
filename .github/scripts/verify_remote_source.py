@@ -7,22 +7,31 @@ branch=sys.argv[1] if len(sys.argv)>1 else "main"
 expected=sys.argv[2] if len(sys.argv)>2 else None
 out=Path(sys.argv[3]) if len(sys.argv)>3 else None
 base=f"https://raw.githubusercontent.com/{repo}/{branch}"
+MAX_CDN_ATTEMPTS=12
+CDN_RETRY_SECONDS=10
 def get(url):
     # No Authorization headers, cookies or local GitHub credentials.
     req=urllib.request.Request(url,headers={"User-Agent":"Anchored-Captions-Source-Check","Cache-Control":"no-cache"})
     with urllib.request.urlopen(req,timeout=120) as response:
         assert response.status==200
         return response.read()
-for attempt in range(6):
+for attempt in range(MAX_CDN_ATTEMPTS):
     try:
         manifest=json.loads(get(base+"/patches-bundle.json?check="+str(time.time_ns())))
-        if expected and manifest["version"]!=expected: raise ValueError("raw manifest not updated yet")
+        if expected and manifest["version"]!=expected:
+            raise ValueError("raw manifest not updated yet")
         listing=json.loads(get(base+"/patches-list.json?check="+str(time.time_ns())))
-        if listing["version"]!=manifest["version"]: raise ValueError("raw list and manifest CDN versions not yet coherent")
+        if listing["version"]!=manifest["version"]:
+            raise ValueError("raw list and manifest CDN versions not yet coherent")
+        changelog=get(base+"/CHANGELOG.md?check="+str(time.time_ns())).decode("utf-8")
+        heading=re.search(r"^## \[([^\]]+)\]",changelog,re.MULTILINE)
+        if not heading or heading.group(1)!=manifest["version"]:
+            raise ValueError("remote CHANGELOG latest version differs from manifest")
         break
     except Exception:
-        if attempt==5: raise
-        time.sleep(10)
+        if attempt==MAX_CDN_ATTEMPTS-1:
+            raise
+        time.sleep(CDN_RETRY_SECONDS)
 v=manifest["version"]
 assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?",manifest["created_at"])
 assert datetime.fromisoformat(manifest["created_at"]).tzinfo is None
@@ -33,11 +42,9 @@ if (1,2,0) <= release < (1,5,5):
     expected_names.update({"Remember caption selection"})
 assert listing["version"]==v and {p["name"] for p in listing["patches"]}==expected_names
 assert len(listing["patches"])==len(expected_names)
-changelog=get(base+"/CHANGELOG.md?check="+str(time.time_ns())).decode("utf-8")
-heading=re.search(r"^## \[([^\]]+)\]",changelog,re.MULTILINE)
-assert heading and heading.group(1)==v, "remote CHANGELOG latest version differs from manifest"
 assert "`n" not in manifest["description"], "invalid description newline escapes"
 body=get(manifest["download_url"])
+# Hash mismatch is a real integrity failure and must fail immediately without retry.
 if os.environ.get("EXPECTED_ASSET_SHA256"):
     assert hashlib.sha256(body).hexdigest()==os.environ["EXPECTED_ASSET_SHA256"], "published asset differs from final CI bundle"
 with zipfile.ZipFile(io.BytesIO(body)) as z:

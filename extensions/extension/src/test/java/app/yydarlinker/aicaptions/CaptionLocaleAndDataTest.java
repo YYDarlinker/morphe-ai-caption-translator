@@ -63,8 +63,8 @@ public class CaptionLocaleAndDataTest {
             }
         }
     }
-    
-    
+
+
     @Test public void exactConstantMigrationDoesNotRewriteProviderOrUserSubstrings(){
         choose(AppLanguage.JA);String original="provider 原文：API 地址必须以 https:// 或 http:// 开头 / 用户翻译要求";
         assertEquals(original,CaptionStrings.localize(activity,original));

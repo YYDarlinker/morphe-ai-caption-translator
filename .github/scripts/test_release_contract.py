@@ -5,6 +5,20 @@ from datetime import datetime
 ROOT=Path(__file__).resolve().parents[2]
 SCRIPT=ROOT/".github/scripts/validate_morphe_metadata.py"
 class ReleaseContractTest(unittest.TestCase):
+    def test_attest_precedes_anonymous_cdn_verification(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        verify_bundle = workflow.index("- name: Verify final published bundle")
+        attest = workflow.index("- name: Attest")
+        verify_cdn = workflow.index("- name: Verify anonymous Manager source chain")
+        self.assertLess(verify_bundle, attest)
+        self.assertLess(attest, verify_cdn)
+
+    def test_remote_source_retries_changelog_and_fails_fast_on_hash(self):
+        script = (ROOT / ".github/scripts/verify_remote_source.py").read_text(encoding="utf-8")
+        loop_body = script[script.index("for attempt in range("):script.index("v=manifest[\"version\"]")]
+        self.assertIn("CHANGELOG.md", loop_body)
+        self.assertNotIn("EXPECTED_ASSET_SHA256", loop_body)
+
     def test_version_gate_before_prepare(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertIn("EXPECTED_RELEASE_VERSION: ${{ inputs.expected_version }}", workflow)

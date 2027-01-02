@@ -19,5 +19,8 @@ Caption style controls follow the active source as you change settings. Adjust M
 **Bilingual captions** use no paid AI calls for the second line. When you enable bilingual captions and select a secondary language other than Off, a missing track can trigger free online translation. Even when displaying an original or uploaded track directly, the add-on sends excerpts from that track to Google and, if needed, Microsoft. For an AI-translated main line it sends excerpts from the source track, even with a local model. The client sends no cookies, AI API key or account information. Turn off bilingual captions or select Off to disable this fallback. Use HTTPS for remote endpoints. Plain HTTP can expose your key and subtitles. Enter keys only in the key field, never in URL query parameters.
 
 - [Compatibility](COMPATIBILITY.md) covers APK requirements and composition checks.
+- [Roadmap](ROADMAP.md) tracks the active `v2.2.0` milestone plan and architectural priorities.
 - [Development](DEVELOPMENT.md) covers the toolchain, settings registration and local verification.
-- [Releasing](RELEASING.md) and [project state](PROJECT-STATE.md) cover the release process and verification evidence.
+- [Releasing](RELEASING.md) and [project state](PROJECT-STATE.md) cover the release process and current baseline.
+- [v2.1 development archive](history/v2.1-development.md) preserves historical candidate and Wave verification records.
+- [Security policy](../SECURITY.md) covers private vulnerability reporting and sensitive data rules.

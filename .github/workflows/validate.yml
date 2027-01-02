@@ -25,7 +25,7 @@ jobs:
           cache: npm
       - name: Validate locked release tooling without publishing
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund --engine-strict
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
           const config = JSON.parse(readFileSync('.releaserc', 'utf8'));

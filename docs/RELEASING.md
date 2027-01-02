@@ -14,9 +14,15 @@ Candidate verification checks published metadata while building a local package.
 
 For device testing, run `tools/workspace/verify-full.ps1 -Offline -RerunTests -RcVersion <version> -RunId <run-id>` from the workspace. This candidate-only option passes the version and release build ID to Gradle and checks the receipt and bundle. Published metadata stays unchanged. Record the frozen hash and run the Desktop matrix separately.
 
-After device acceptance, squash the feature branch into `dev` with a single conventional commit (`fix:` or `feat:`) describing the shipped changes. Preserve the original feature branch. Merge `dev` into `main` with a regular merge commit. Check the resulting commit range against the last release tag.
+After device acceptance, squash the feature branch into `dev` with a single conventional commit (`fix:` or `feat:`) describing the shipped changes. `main` and `dev` are long-lived protected branches; preserve squashed original feature branches locally for traceability and regression checks, while temporary remote feature branches may be auto-deleted on merge (`delete_branch_on_merge = true`). Merge `dev` into `main` with a regular merge commit. Check the resulting commit range against the last release tag.
 
 Run **Release** on `main` with the required `expected_version` input (for example `2.2.0`, without a leading `v`). Both preview and publication run the same `verifyRelease` check before `prepare`. A missing, malformed or different version blocks publication. If no release is calculated, semantic-release skips publication.
+
+## Pre-release source validation gate
+
+Before setting up toolchains or running `semantic-release`, `Release` runs `Verify successful source validation` using `.github/scripts/verify_source_validation.py` (with `actions: read`). The **latest** matching `validate.yml` run for the exact `main` HEAD SHA (`head_branch == "main"`, event `push` or `workflow_dispatch`) must be `completed` with `conclusion == "success"`. An older green run cannot mask a newer failure, cancellation, or in-progress run.
+
+If this check fails because `main` HEAD is a `[skip ci]` commit or the latest validation run failed or was cancelled, trigger **Validate caption changes** manually on `main` via `workflow_dispatch`, wait for it to succeed, and then re-run **Release**.
 
 ## Post-release CDN recovery
 

@@ -1,9 +1,14 @@
 import json, os, subprocess, sys, tempfile, unittest
+import io
 import re
+import urllib.error
+from unittest import mock
 from pathlib import Path
 from datetime import datetime
 ROOT=Path(__file__).resolve().parents[2]
 SCRIPT=ROOT/".github/scripts/validate_morphe_metadata.py"
+sys.path.insert(0, str(ROOT / ".github/scripts"))
+import verify_source_validation
 class ReleaseContractTest(unittest.TestCase):
     def test_attest_precedes_anonymous_cdn_verification(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
@@ -12,6 +17,113 @@ class ReleaseContractTest(unittest.TestCase):
         verify_cdn = workflow.index("- name: Verify anonymous Manager source chain")
         self.assertLess(verify_bundle, attest)
         self.assertLess(attest, verify_cdn)
+
+    def test_release_workflow_permissions_ordering_npm_and_retention(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertIn("packages: read", workflow)
+        self.assertIn("actions: read", workflow)
+        self.assertNotIn("packages: write", workflow)
+        reject_stale = workflow.index("- name: Reject stale release checkout")
+        verify_source = workflow.index("- name: Verify successful source validation")
+        setup_java = workflow.index("- name: Setup Java")
+        preview = workflow.index("- name: Preview semantic release")
+        self.assertLess(reject_stale, verify_source)
+        self.assertLess(verify_source, setup_java)
+        self.assertLess(setup_java, preview)
+        self.assertIn("verify_source_validation.py", workflow)
+        self.assertIn("npm ci --ignore-scripts --no-audit --no-fund --engine-strict", workflow)
+        self.assertIn("retention-days: 90", workflow)
+        self.assertNotIn("retention-days: 7", workflow)
+
+    def test_validate_and_pr_workflows_hardened(self):
+        validate_wf = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        self.assertIn("npm ci --ignore-scripts --no-audit --no-fund --engine-strict", validate_wf)
+        self.assertIn("retention-days: 7", validate_wf)
+        pr_wf = (ROOT / ".github/workflows/open_pull_request.yml").read_text(encoding="utf-8")
+        self.assertIn("uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7", pr_wf)
+        self.assertNotIn("uses: actions/checkout@v7", pr_wf)
+
+    def _run(self, **overrides):
+        base = {
+            "id": 100,
+            "run_number": 68,
+            "run_attempt": 1,
+            "head_sha": "a" * 40,
+            "head_branch": "main",
+            "event": "push",
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2027-01-02T10:00:00Z",
+        }
+        base.update(overrides)
+        return base
+
+    def test_source_validation_accepts_latest_push_or_dispatch_success(self):
+        for event in ("push", "workflow_dispatch"):
+            with self.subTest(event=event):
+                ok, msg = verify_source_validation.evaluate_runs(
+                    [self._run(event=event)], expected_sha="a" * 40
+                )
+                self.assertTrue(ok, msg)
+
+    def test_source_validation_rejects_old_success_masked_by_newer_failure(self):
+        runs = [
+            self._run(id=101, run_number=68, conclusion="success"),
+            self._run(id=102, run_number=69, conclusion="failure"),
+        ]
+        ok, msg = verify_source_validation.evaluate_runs(runs, expected_sha="a" * 40)
+        self.assertFalse(ok)
+        self.assertIn("#69", msg)
+        self.assertIn("failure", msg)
+
+    def test_source_validation_rejects_incomplete_or_non_success_latest(self):
+        for status, conclusion in [
+            ("in_progress", None),
+            ("queued", None),
+            ("completed", "cancelled"),
+            ("completed", "skipped"),
+        ]:
+            with self.subTest(status=status, conclusion=conclusion):
+                runs = [
+                    self._run(id=101, run_number=68, conclusion="success"),
+                    self._run(id=102, run_number=69, status=status, conclusion=conclusion),
+                ]
+                ok, _ = verify_source_validation.evaluate_runs(runs, expected_sha="a" * 40)
+                self.assertFalse(ok)
+
+    def test_source_validation_rejects_wrong_sha_branch_event_and_empty(self):
+        cases = [
+            ("empty", []),
+            ("wrong_sha", [self._run(head_sha="b" * 40)]),
+            ("wrong_branch", [self._run(head_branch="dev")]),
+            ("pr_event", [self._run(event="pull_request")]),
+            ("malformed_list", "not-a-list"),
+            ("malformed_item", ["not-a-dict"]),
+        ]
+        for label, runs in cases:
+            with self.subTest(label=label):
+                ok, _ = verify_source_validation.evaluate_runs(runs, expected_sha="a" * 40)
+                self.assertFalse(ok)
+
+    def test_source_validation_fetch_fails_closed_on_errors(self):
+        err = urllib.error.HTTPError("https://api.github.com/test", 403, "Forbidden", {}, io.BytesIO(b""))
+        with mock.patch("urllib.request.urlopen", side_effect=err):
+            with self.assertRaises(RuntimeError) as ctx:
+                verify_source_validation.fetch_workflow_runs("o/r", "validate.yml", "main", "a" * 40, "tok")
+            self.assertIn("403", str(ctx.exception))
+
+        net_err = urllib.error.URLError("dns failure")
+        with mock.patch("urllib.request.urlopen", side_effect=net_err):
+            with self.assertRaises(RuntimeError):
+                verify_source_validation.fetch_workflow_runs("o/r", "validate.yml", "main", "a" * 40, "tok")
+
+        fake_resp = mock.MagicMock()
+        fake_resp.status = 200
+        fake_resp.read.return_value = b'{"total_count": 0}'
+        fake_resp.__enter__.return_value = fake_resp
+        with mock.patch("urllib.request.urlopen", return_value=fake_resp):
+            with self.assertRaises(RuntimeError):
+                verify_source_validation.fetch_workflow_runs("o/r", "validate.yml", "main", "a" * 40, "tok")
 
     def test_remote_source_retries_changelog_and_fails_fast_on_hash(self):
         script = (ROOT / ".github/scripts/verify_remote_source.py").read_text(encoding="utf-8")

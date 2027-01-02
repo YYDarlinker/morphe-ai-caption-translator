@@ -2,11 +2,11 @@
 
 ## Baseline & Target Release
 
-- **Published baseline:** `v2.1.1` (`main` and `dev` at `4684f36`), verified against **Morphe Patches 2.7.0 / 2.8.0**, **Manager 2.11.0+ / Desktop 2.7.0+**, **Patcher 2.9.0**, and **Android API 29+**. See [COMPATIBILITY.md](COMPATIBILITY.md) and [PROJECT-STATE.md](PROJECT-STATE.md).
+- **Published baseline:** `v2.1.1` (`f3a196c`), verified against **Morphe Patches 2.7.0 / 2.8.0**, **Manager 2.11.0+ / Desktop 2.7.0+**, **Patcher 2.9.0**, and **Android API 29+**. See [COMPATIBILITY.md](COMPATIBILITY.md) and [PROJECT-STATE.md](PROJECT-STATE.md).
 - **Active target release:** **`v2.2.0`**
 - **Maintenance model:** 100% self-maintained. All compatibility, capability contracts, and degradation paths assume upstream Morphe will not add custom `AddOnApi` hooks for this add-on.
 - **Execution discipline:** Advance sequentially from **M1 -> M6** on dedicated feature branches. Keep **M1** self-contained and release-ready so it can ship early as `v2.1.2` if Morphe Patches `2.9.0` stable arrives before `v2.2.0` is complete; otherwise continue through M6 for `v2.2.0`.
-- **Repository baseline note:** Standalone repository lives at `E:\Projects\morphe-ai-caption-translator` with a clean `main` branch. The four initial `Morphe Patches 2.9.0-dev.9` / YouTube `21.40.166` adaptation files are preserved on branch `wip/morphe-2.9-2140166`.
+- **Repository baseline note:** Standalone repository checkout with a clean `main` branch. The four initial `Morphe Patches 2.9.0-dev.9` / YouTube `21.40.166` adaptation files are preserved on branch `wip/morphe-2.9-2140166`.
 
 Status legend: `[ ]` pending · `[/]` in progress · `[x]` complete
 
@@ -55,6 +55,7 @@ Pre-`v2.2.0` repository & workspace hygiene completed: standalone repo migration
 **Goal:** Eliminate fragile string-key lookups, give users clear visibility and control over external calls and fallbacks, and make build artifacts bit-for-bit reproducible.
 
 - [ ] Migrate `CaptionSettingsPatch.kt` from Chinese-text lookup (`source-keys.tsv`) to stable semantic resource keys across all 14 locales while preserving existing preference keys and saved user settings.
+- [ ] Isolate `RawCaptionSource` fallback cache entries by source provenance (before source transparency UI so cached fallback entries never misreport provenance).
 - [ ] Preserve explicit decision reasons in `CaptionSession` (separating "no authored target track" from "authored target track load failed") and enforce external second-line policy cleanly at `CaptionSecondaryRouter` / `CaptionSecondLine`.
 - [ ] Add a compact secondary settings screen (**Translation sources & fallback**) with two independent policies:
   1. Allow or forbid falling back to the configured API when an existing target subtitle track fails to load (restoring safe native display when forbidden, with no stuck wait loops).
@@ -70,7 +71,6 @@ Pre-`v2.2.0` repository & workspace hygiene completed: standalone repo migration
 
 **Goal:** Resolve accumulated runtime reliability debt, strengthen concurrency invariant testing, and decompose hotspot classes incrementally without rewrites.
 
-- [ ] Isolate `RawCaptionSource` fallback cache entries by source provenance.
 - [ ] Add a clear-cache concurrency barrier so in-flight reads/writes cannot repopulate cleared state.
 - [ ] Audit and fix stale surface and gesture edge cases across player transitions and shutdown.
 - [ ] Add randomized / permuted event-order tests asserting caption ownership invariants across video switches, same-video re-entry, track revisions, delayed API responses, player mode changes, community caption handoff, and Shorts exit.

@@ -1,7 +1,7 @@
 name: Feature request
 description: Suggest an improvement to Anchored AI Captions.
 title: "feat: "
-labels: ["Feature request"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:

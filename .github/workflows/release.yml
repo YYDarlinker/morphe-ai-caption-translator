@@ -18,7 +18,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-      packages: write
+      packages: read
+      actions: read
       id-token: write
       attestations: write
     runs-on: ubuntu-latest
@@ -51,6 +52,11 @@ jobs:
           remote="$(git ls-remote origin refs/heads/main | cut -f1)"
           test "$remote" = "$(git rev-parse HEAD)" || { echo "::error::main changed; release the latest commit instead"; exit 1; }
 
+      - name: Verify successful source validation
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/verify_source_validation.py --repo "${{ github.repository }}" --workflow validate.yml --branch main --sha "$(git rev-parse HEAD)"
+
       - name: Setup Java
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
         with:
@@ -64,7 +70,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund --engine-strict
 
       - name: Preview semantic release
         run: npx semantic-release --dry-run
@@ -150,4 +156,4 @@ jobs:
             patches/build/libs/*.mpp
             build/verification/**/*.mpp
             build/verification/**/extension.mpe
-          retention-days: 7
+          retention-days: 90
